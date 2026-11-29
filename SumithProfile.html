@@ -60,7 +60,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .stat-box{background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--border);border-radius:16px;padding:12px 8px;text-align:center;transition:transform .5s var(--ease),border-color .3s,box-shadow .5s var(--ease)}
 .stat-box:hover{transform:translateY(-4px);border-color:rgba(94,234,212,.5);box-shadow:0 14px 30px rgba(94,234,212,.15)}
 .stat-num{font-size:1.45rem;font-weight:700;line-height:1;background:linear-gradient(90deg,var(--green),var(--green-dim));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat-label{font-size:.55rem;color:var(--muted);margin-top:5px;letter-spacing:.8px}
+.stat-wide{grid-column:1/-1;padding:14px 10px}.stat-agentic{text-align:center}.stat-agentic .chips{justify-content:center;margin-top:10px}.stat-text{font-size:.95rem;letter-spacing:2px}.stat-label{font-size:.55rem;color:var(--muted);margin-top:5px;letter-spacing:.8px}
 .skills-section{display:flex;flex-direction:column;gap:8px}
 .skill-label-row{display:flex;justify-content:space-between;margin-bottom:4px}
 .skill-name{font-size:.6rem;color:var(--text);letter-spacing:.6px;opacity:.85}.skill-pct{font-size:.6rem;color:var(--amber)}
@@ -194,6 +194,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <div class="stat-box"><div class="stat-num">100+</div><div class="stat-label">TEAMS SERVED</div></div>
       <div class="stat-box"><div class="stat-num">70%</div><div class="stat-label">FASTER REGRESSION</div></div>
       <div class="stat-box"><div class="stat-num">40%</div><div class="stat-label">AI EFFORT CUT</div></div>
+      <div class="stat-box stat-wide"><div class="stat-num">80–90%</div><div class="stat-label">DEFECT → TEST CASE MAPPING ACCURACY</div></div>
+      <div class="stat-box stat-wide stat-agentic"><div class="stat-num stat-text">AGENTIC DEVELOPMENT</div><div class="chips"><span class="chip">Test Case Generation</span><span class="chip">Defect Testing</span><span class="chip">Automation Code Development</span><span class="chip">Query Generation</span><span class="chip">Playwright MCP</span></div></div>
     </div>
     <div class="divider"></div>
     <div class="skills-section fade-in" style="animation-delay:.8s">
