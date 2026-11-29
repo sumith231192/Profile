@@ -1,322 +1,229 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sumith PA — Automation Architect</title>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --green: #00ff9f; --green-dim: #00cc7a; --green-dark: #003d25;
-      --green-glow: rgba(0,255,159,0.4); --amber: #ffb300; --red: #ff4444;
-      --bg: #020a06; --panel: rgba(0,18,10,0.92); --border: rgba(0,255,159,0.25); --text: #c8fce8;
-    }
-    html, body { height: 100%; width: 100%; background: var(--bg); color: var(--text); font-family: 'Share Tech Mono', monospace; overflow-x: hidden; }
-    html, body { cursor: none; }
-    @media (hover: none) and (pointer: coarse) { html, body { cursor: auto; } }
-    #cursor-dot { position: fixed; z-index: 9999; pointer-events: none; width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green), 0 0 24px var(--green-glow); transform: translate(-50%, -50%); left: -100px; top: -100px; }
-    #cursor-ring { position: fixed; z-index: 9998; pointer-events: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--green-dim); transform: translate(-50%, -50%); transition: width 0.12s ease, height 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease; left: -100px; top: -100px; }
-    @media (hover: none) and (pointer: coarse) { #cursor-dot, #cursor-ring { display: none; } }
-    #matrix-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.18; }
-    body::after { content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0,0,0,0.08) 3px, rgba(0,0,0,0.08) 4px); z-index: 1; pointer-events: none; }
-    body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.85) 100%); z-index: 1; pointer-events: none; }
-    #app { position: relative; z-index: 2; width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
-    @media (min-width: 768px) { #app { flex-direction: row; height: 100vh; overflow: hidden; } }
-    #left-panel { background: var(--panel); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; padding: 24px 20px; gap: 18px; position: relative; flex-shrink: 0; }
-    @media (min-width: 768px) { #left-panel { width: 300px; border-bottom: none; border-right: 1px solid var(--border); overflow-y: auto; padding: 32px 24px; gap: 24px; } }
-    #left-panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--green), transparent); animation: scanH 3s linear infinite; }
-    @keyframes scanH { 0% { transform: translateX(-100%); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
-    .mobile-header { display: flex; align-items: center; gap: 16px; }
-    @media (min-width: 768px) { .mobile-header { flex-direction: column; align-items: center; gap: 12px; } }
-    .avatar-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
-    .avatar-ring { position: relative; width: 72px; height: 72px; }
-    @media (min-width: 768px) { .avatar-ring { width: 110px; height: 110px; } }
-    .avatar-ring svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; animation: rotateSVG 8s linear infinite; }
-    @keyframes rotateSVG { to { transform: rotate(360deg); } }
-    .avatar-fallback { position: absolute; top: 5px; left: 5px; width: calc(100% - 10px); height: calc(100% - 10px); border-radius: 50%; background: linear-gradient(135deg, #003d25 0%, #001a10 100%); border: 2px solid var(--green-dark); display: flex; align-items: center; justify-content: center; font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 900; color: var(--green); text-shadow: 0 0 20px var(--green); }
-    @media (min-width: 768px) { .avatar-fallback { top: 8px; left: 8px; width: 94px; height: 94px; font-size: 1.6rem; } }
-    .avatar-name { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--green); text-align: center; text-shadow: 0 0 10px var(--green-glow); letter-spacing: 2px; }
-    .avatar-title { font-size: 0.65rem; color: var(--green-dim); text-align: center; letter-spacing: 1px; line-height: 1.5; display: none; }
-    @media (min-width: 768px) { .avatar-title { display: block; } }
-    .mobile-text-block { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-    @media (min-width: 768px) { .mobile-text-block { display: none; } }
-    .mobile-name { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--green); text-shadow: 0 0 10px var(--green-glow); letter-spacing: 1px; }
-    .mobile-role { font-size: 0.58rem; color: var(--green-dim); line-height: 1.5; }
-    .status-badge { display: flex; align-items: center; gap: 8px; background: rgba(0,255,159,0.06); border: 1px solid rgba(0,255,159,0.2); border-radius: 4px; padding: 6px 12px; }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s ease-in-out infinite; flex-shrink: 0; }
-    @keyframes pulse { 0%, 100% { box-shadow: 0 0 4px var(--green); transform: scale(1); } 50% { box-shadow: 0 0 12px var(--green), 0 0 24px var(--green-glow); transform: scale(1.2); } }
-    .status-text { font-size: 0.6rem; color: var(--green); letter-spacing: 1px; }
-    .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); }
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .stat-box { background: rgba(0,255,159,0.04); border: 1px solid var(--border); border-radius: 4px; padding: 10px 8px; text-align: center; transition: all 0.3s; }
-    .stat-box:hover { background: rgba(0,255,159,0.08); border-color: var(--green-dim); box-shadow: 0 0 10px rgba(0,255,159,0.15); }
-    .stat-num { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--green); line-height: 1; text-shadow: 0 0 8px var(--green-glow); }
-    .stat-label { font-size: 0.55rem; color: #5a9e7a; margin-top: 4px; letter-spacing: 0.5px; }
-    .skills-section { display: flex; flex-direction: column; gap: 8px; }
-    .skill-label-row { display: flex; justify-content: space-between; margin-bottom: 3px; }
-    .skill-name { font-size: 0.6rem; color: var(--green-dim); letter-spacing: 0.5px; }
-    .skill-pct { font-size: 0.6rem; color: var(--green); }
-    .skill-track { height: 4px; background: rgba(0,255,159,0.1); border-radius: 2px; overflow: hidden; }
-    .skill-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--green-dim), var(--green)); box-shadow: 0 0 6px var(--green-glow); width: 0; transition: width 1.5s cubic-bezier(0.4,0,0.2,1); }
-    .contact-item { display: flex; align-items: center; gap: 8px; font-size: 0.62rem; color: #5a9e7a; padding: 4px 0; }
-    .contact-item span:first-child { color: var(--green); min-width: 14px; text-align: center; }
-    .contact-item a { color: #5a9e7a; text-decoration: none; }
-    .contact-item a:hover { color: var(--green); }
-    #right-panel { display: flex; flex-direction: column; flex: 1; overflow: hidden; position: relative; min-height: 60vh; }
-    @media (min-width: 768px) { #right-panel { min-height: unset; } }
-    #top-bar { background: rgba(0,10,5,0.8); border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 8px; }
-    @media (min-width: 768px) { #top-bar { padding: 10px 24px; } }
-    .top-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .terminal-dots { display: flex; gap: 5px; flex-shrink: 0; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; }
-    .dot-r { background: #ff5f56; box-shadow: 0 0 6px #ff5f5680; }
-    .dot-y { background: #ffbd2e; box-shadow: 0 0 6px #ffbd2e80; }
-    .dot-g { background: var(--green); box-shadow: 0 0 6px var(--green-glow); }
-    .terminal-title { font-size: 0.55rem; color: #5a9e7a; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    @media (min-width: 768px) { .terminal-title { font-size: 0.7rem; letter-spacing: 2px; } }
-    .top-bar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sumith PA — Automation Architect</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#5eead4;--green-dim:#a78bfa;--green-dark:#312e81;--green-glow:rgba(94,234,212,.38);--amber:#ffc857;--red:#ff7ab6;--bg:#090c1d;--panel:rgba(22,26,62,.55);--border:rgba(255,255,255,.12);--text:#e9ecff;--muted:#9aa3d6;--ease:cubic-bezier(.22,1,.36,1)}
+html,body{height:100%;width:100%;background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,sans-serif;overflow-x:hidden;cursor:none;-webkit-font-smoothing:antialiased}
+@media(hover:none) and (pointer:coarse){html,body{cursor:auto}}
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(1200px 800px at 15% 0%,#1b1550 0%,transparent 60%),radial-gradient(1000px 700px at 100% 100%,#0b3a4a 0%,transparent 60%),var(--bg)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;will-change:transform;animation:drift 22s ease-in-out infinite}
+.aurora i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-10vmax;background:#7c5cff}
+.aurora i:nth-child(2){width:40vmax;height:40vmax;right:-10vmax;top:18vh;background:#18c5b8;animation-delay:-7s;animation-duration:26s}
+.aurora i:nth-child(3){width:34vmax;height:34vmax;left:25vw;bottom:-14vmax;background:#ff6fa8;animation-delay:-13s;animation-duration:30s;opacity:.4}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(6vw,4vh) scale(1.12)}66%{transform:translate(-5vw,6vh) scale(.94)}}
+#cursor-dot{position:fixed;z-index:9999;pointer-events:none;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 14px var(--green),0 0 28px var(--green-glow);transform:translate(-50%,-50%);left:-100px;top:-100px}
+#cursor-ring{position:fixed;z-index:9998;pointer-events:none;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);transform:translate(-50%,-50%);transition:width .35s var(--ease),height .35s var(--ease),border-color .3s,box-shadow .3s;left:-100px;top:-100px}
+@media(hover:none) and (pointer:coarse){#cursor-dot,#cursor-ring{display:none}}
+#matrix-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.9;pointer-events:none}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,6,20,.55) 100%);z-index:1;pointer-events:none}
+#app{position:relative;z-index:2;width:100%;min-height:100vh;display:flex;flex-direction:column;gap:14px;padding:14px;animation:appIn 1.2s var(--ease) both}
+@keyframes appIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@media(min-width:768px){#app{flex-direction:row;height:100vh;overflow:hidden;gap:18px;padding:18px}}
+#left-panel,#right-panel{background:var(--panel);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid var(--border);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+#left-panel{display:flex;flex-direction:column;padding:24px 20px;gap:18px;position:relative;flex-shrink:0}
+@media(min-width:768px){#left-panel{width:330px;overflow-y:auto;padding:30px 24px;gap:22px}}
+#left-panel::-webkit-scrollbar{width:3px}#left-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px}
+#left-panel::before{content:'';position:absolute;top:0;left:12%;right:12%;height:2px;background:linear-gradient(90deg,transparent,var(--green),var(--green-dim),var(--red),transparent);border-radius:2px;animation:glow 4s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.5}50%{opacity:1}}
+.mobile-header{display:flex;align-items:center;gap:16px}
+@media(min-width:768px){.mobile-header{flex-direction:column;align-items:center;gap:14px}}
+.avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0}
+.avatar-ring{position:relative;width:76px;height:76px}
+@media(min-width:768px){.avatar-ring{width:118px;height:118px}}
+.avatar-ring svg{position:absolute;inset:0;width:100%;height:100%;animation:rotateSVG 16s linear infinite}
+.avatar-ring svg circle[r="50"],.avatar-ring svg circle[r="44"]{stroke:url(#none);stroke:var(--green-dim)}
+.avatar-ring svg circle[r="3"],.avatar-ring svg circle[r="2"]{fill:var(--amber)}
+@keyframes rotateSVG{to{transform:rotate(360deg)}}
+.avatar-fallback{position:absolute;top:6px;left:6px;width:calc(100% - 12px);height:calc(100% - 12px);border-radius:50%;background:linear-gradient(135deg,#7c5cff,#18c5b8 60%,#ff6fa8);border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:700;color:#fff;letter-spacing:1px;text-shadow:0 2px 12px rgba(0,0,0,.35);animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 18px rgba(124,92,255,.35)}50%{box-shadow:0 0 42px rgba(24,197,184,.5)}}
+@media(min-width:768px){.avatar-fallback{font-size:1.7rem}}
+.avatar-name{font-size:1.35rem;font-weight:700;text-align:center;letter-spacing:3px;background:linear-gradient(90deg,#fff,var(--green),var(--green-dim),#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
+.avatar-title{font-size:.64rem;color:var(--muted);text-align:center;letter-spacing:1.2px;line-height:1.7;display:none}
+@media(min-width:768px){.avatar-title{display:block}}
+.mobile-text-block{flex:1;display:flex;flex-direction:column;gap:6px}
+@media(min-width:768px){.mobile-text-block{display:none}}
+.mobile-name{font-size:1rem;font-weight:700;letter-spacing:1.5px;color:#fff}
+.mobile-role{font-size:.6rem;color:var(--muted);line-height:1.5}
+.status-badge{display:flex;align-items:center;gap:8px;background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.28);border-radius:30px;padding:7px 14px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2.4s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{box-shadow:0 0 4px var(--green);transform:scale(1)}50%{box-shadow:0 0 14px var(--green),0 0 26px var(--green-glow);transform:scale(1.25)}}
+.status-text{font-size:.62rem;color:var(--green);letter-spacing:1.2px}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.sec-title{font-size:.62rem;color:var(--muted);letter-spacing:2.5px;font-weight:500}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-box{background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--border);border-radius:16px;padding:12px 8px;text-align:center;transition:transform .5s var(--ease),border-color .3s,box-shadow .5s var(--ease)}
+.stat-box:hover{transform:translateY(-4px);border-color:rgba(94,234,212,.5);box-shadow:0 14px 30px rgba(94,234,212,.15)}
+.stat-num{font-size:1.45rem;font-weight:700;line-height:1;background:linear-gradient(90deg,var(--green),var(--green-dim));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat-label{font-size:.55rem;color:var(--muted);margin-top:5px;letter-spacing:.8px}
+.skills-section{display:flex;flex-direction:column;gap:8px}
+.skill-label-row{display:flex;justify-content:space-between;margin-bottom:4px}
+.skill-name{font-size:.6rem;color:var(--text);letter-spacing:.6px;opacity:.85}.skill-pct{font-size:.6rem;color:var(--amber)}
+.skill-track{height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden}
+.skill-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#7c5cff,#18c5b8,#ff6fa8,#7c5cff);background-size:250% 100%;width:0;transition:width 1.8s var(--ease);animation:shimmer 5s linear infinite}
+@keyframes shimmer{to{background-position:-250% 0}}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:.58rem;color:var(--text);border:1px solid var(--border);background:rgba(255,255,255,.06);border-radius:20px;padding:5px 11px;letter-spacing:.4px;transition:transform .4s var(--ease),background .3s,border-color .3s}
+.chip:hover{transform:translateY(-3px);background:rgba(124,92,255,.25);border-color:rgba(167,139,250,.6)}
+.edu-item{font-size:.62rem;color:var(--muted);line-height:1.7;padding:3px 0}.edu-item b{color:var(--text);font-weight:500}
+.contact-item{display:flex;align-items:center;gap:8px;font-size:.64rem;color:var(--muted);padding:5px 0;transition:transform .4s var(--ease)}
+.contact-item:hover{transform:translateX(5px)}
+.contact-item span:first-child{color:var(--red);min-width:14px;text-align:center}
+.contact-item a{color:var(--muted);text-decoration:none;transition:color .3s;word-break:break-all}.contact-item a:hover{color:#fff}
+#right-panel{display:flex;flex-direction:column;flex:1;overflow:hidden;position:relative;min-height:62vh}
+@media(min-width:768px){#right-panel{min-height:unset}}
+#top-bar{background:rgba(255,255,255,.04);border-bottom:1px solid var(--border);padding:9px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:8px}
+@media(min-width:768px){#top-bar{padding:12px 26px}}
+.top-bar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.terminal-dots{display:flex;gap:6px;flex-shrink:0}
+.dot{width:11px;height:11px;border-radius:50%;transition:transform .3s var(--ease)}.terminal-dots:hover .dot{transform:scale(1.25)}
+.dot-r{background:#ff6b8a}.dot-y{background:#ffc857}.dot-g{background:#5eead4}
+.terminal-title{font-size:.6rem;color:var(--muted);letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:768px){.terminal-title{font-size:.7rem;letter-spacing:2px}}
+.top-bar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+#voice-btn{background:linear-gradient(135deg,#7c5cff,#18c5b8);border:none;color:#fff;font-family:'Outfit',sans-serif;font-weight:600;font-size:.68rem;padding:0 18px;border-radius:30px;letter-spacing:1.2px;transition:transform .4s var(--ease),box-shadow .4s var(--ease);position:relative;overflow:hidden;white-space:nowrap;min-height:44px;min-width:92px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-appearance:none;appearance:none;user-select:none;-webkit-user-select:none;box-shadow:0 8px 24px rgba(124,92,255,.35)}
+@media(min-width:768px){#voice-btn{cursor:none}}
+#voice-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transition:left .7s var(--ease)}
+#voice-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(24,197,184,.45)}#voice-btn:hover::before{left:100%}#voice-btn:active{transform:scale(.96)}
+#voice-btn.active{background:linear-gradient(135deg,#ff6fa8,#7c5cff);animation:voicePulse 1.5s ease-in-out infinite}
+@keyframes voicePulse{0%,100%{box-shadow:0 0 14px rgba(255,111,168,.45)}50%{box-shadow:0 0 34px rgba(255,111,168,.85)}}
+#waveform{display:flex;align-items:center;gap:3px;height:22px;opacity:0;transition:opacity .5s}#waveform.active{opacity:1}
+.wave-bar{width:3px;border-radius:3px;background:linear-gradient(var(--green),var(--green-dim));animation:waveAnim .9s ease-in-out infinite}
+.wave-bar:nth-child(1){animation-delay:0s}.wave-bar:nth-child(2){animation-delay:.1s}.wave-bar:nth-child(3){animation-delay:.2s}.wave-bar:nth-child(4){animation-delay:.3s}.wave-bar:nth-child(5){animation-delay:.4s}.wave-bar:nth-child(6){animation-delay:.15s}.wave-bar:nth-child(7){animation-delay:.25s}
+@keyframes waveAnim{0%,100%{height:4px}50%{height:20px}}
+#terminal-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:18px;-webkit-overflow-scrolling:touch}
+@media(min-width:768px){#terminal-body{padding:26px 36px}}
+#terminal-body::-webkit-scrollbar{width:5px}#terminal-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+.prompt-line{display:flex;align-items:flex-start;gap:8px;margin-bottom:4px;font-family:'JetBrains Mono',monospace;font-size:.78rem}
+.prompt-symbol{color:var(--red);flex-shrink:0;line-height:1.7}
+#terminal-text{font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.95;color:#dfe4ff;white-space:pre-wrap;word-break:break-word}
+@media(min-width:480px){#terminal-text{font-size:.82rem}}@media(min-width:768px){#terminal-text{font-size:.86rem}}
+.highlight{color:#7ff3df;font-weight:600}
+.amber{color:#ffd37a}.dim{color:var(--muted)}
+.prompt-line .dim{color:var(--muted)}
+#cursor-blink{display:inline-block;width:9px;height:1.05em;background:linear-gradient(var(--green),var(--green-dim));border-radius:2px;animation:blink 1s steps(1) infinite;vertical-align:text-bottom;margin-left:3px}
+@keyframes blink{50%{opacity:0}}
+#bottom-bar{background:rgba(255,255,255,.04);border-top:1px solid var(--border);padding:7px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:8px;flex-wrap:wrap}
+@media(min-width:768px){#bottom-bar{padding:9px 26px;flex-wrap:nowrap}}
+.bottom-info{font-size:.58rem;color:var(--muted);letter-spacing:1.2px}
+#progress-wrap{display:flex;align-items:center;gap:10px}#progress-label{font-size:.58rem;color:var(--muted);white-space:nowrap}
+#progress-track{width:110px;height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+@media(min-width:768px){#progress-track{width:170px}}
+#progress-fill{height:100%;width:0;background:linear-gradient(90deg,#7c5cff,#18c5b8,#ff6fa8);transition:width .25s linear;border-radius:4px}
+.glitch{position:relative}
+.tag{display:inline-block;color:#fff;font-size:.72rem;letter-spacing:1.5px;padding:3px 14px;margin:6px 0 2px;border-radius:20px;background:linear-gradient(90deg,rgba(124,92,255,.45),rgba(24,197,184,.35));border:1px solid rgba(255,255,255,.18)}
+.fade-in{animation:fadeUp 1s var(--ease) forwards;opacity:0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.section-toggle{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:2px 0;-webkit-tap-highlight-color:transparent}
+.section-toggle-icon{font-size:.7rem;color:var(--green);transition:transform .45s var(--ease)}.section-toggle-icon.open{transform:rotate(180deg)}
+.collapsible-content{overflow:hidden;transition:max-height .55s var(--ease)}.collapsible-content.collapsed{max-height:0}.collapsible-content.expanded{max-height:900px}
+@media(min-width:768px){.section-toggle-icon{display:none}.collapsible-content{max-height:none!important;overflow:visible!important}}
+#autoplay-overlay{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(800px 600px at 50% 40%,rgba(60,40,140,.55),rgba(7,9,25,.96));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#autoplay-card{border:1px solid rgba(255,255,255,.2);border-radius:28px;padding:42px 36px;text-align:center;max-width:350px;width:88%;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 80px rgba(124,92,255,.25);position:relative;animation:cardIn 1s var(--ease) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(28px) scale(.95)}to{opacity:1;transform:none}}
+#ov-ring{width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#18c5b8);display:flex;align-items:center;justify-content:center;margin:0 auto 22px;box-shadow:0 0 36px rgba(124,92,255,.55);animation:ovRing 2.2s ease-in-out infinite;position:relative}
+@keyframes ovRing{0%,100%{transform:scale(1);box-shadow:0 0 26px rgba(124,92,255,.45)}50%{transform:scale(1.1);box-shadow:0 0 60px rgba(24,197,184,.7)}}
+#ov-play-icon{width:0;height:0;border-style:solid;border-width:14px 0 14px 24px;border-color:transparent transparent transparent #fff;margin-left:6px}
+#ov-title{font-size:1rem;font-weight:700;color:#fff;letter-spacing:3.5px;margin-bottom:10px}
+#ov-sub{font-size:.68rem;color:var(--muted);letter-spacing:1.8px;line-height:2}
+.ov-dots{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:7px}
+.ov-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);animation:ovDot 1.2s ease-in-out infinite}.ov-dot:nth-child(2){animation-delay:.2s}.ov-dot:nth-child(3){animation-delay:.4s}
+@keyframes ovDot{0%,100%{background:rgba(255,255,255,.25);transform:scale(1)}50%{background:var(--green);transform:scale(1.6)}}
+#ov-countdown-wrap{position:absolute;top:-16px;right:-16px;width:50px;height:50px}
+#ov-countdown-svg{width:50px;height:50px;transform:rotate(-90deg)}
+#ov-countdown-circle{fill:none;stroke:var(--amber);stroke-width:3;stroke-dasharray:125.6;stroke-dashoffset:0;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+#ov-countdown-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.8rem;font-weight:700;color:var(--amber);line-height:1}
+#ov-skip-note{margin-top:16px;font-size:.55rem;color:var(--muted);letter-spacing:1.5px}
+#ov-auto-label{font-size:.62rem;color:var(--amber);letter-spacing:1.2px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 
-    #voice-btn {
-      background: transparent;
-      border: 1px solid var(--green-dim);
-      color: var(--green);
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.6rem;
-      padding: 0 14px;
-      border-radius: 3px;
-      letter-spacing: 1px;
-      transition: all 0.3s;
-      position: relative;
-      overflow: hidden;
-      white-space: nowrap;
-      min-height: 44px;
-      min-width: 80px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-      -webkit-appearance: none;
-      appearance: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    @media (min-width: 768px) { #voice-btn { font-size: 0.65rem; cursor: none; } }
-    #voice-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(0,255,159,0.15), transparent); transition: left 0.4s; }
-    #voice-btn:hover { border-color: var(--green); box-shadow: 0 0 15px var(--green-glow); }
-    #voice-btn:hover::before { left: 100%; }
-    #voice-btn.active { background: rgba(0,255,159,0.1); border-color: var(--green); box-shadow: 0 0 20px var(--green-glow); animation: voicePulse 1s ease-in-out infinite; }
-    @keyframes voicePulse { 0%, 100% { box-shadow: 0 0 10px var(--green-glow); } 50% { box-shadow: 0 0 25px var(--green), 0 0 40px var(--green-glow); } }
-
-    #waveform { display: flex; align-items: center; gap: 2px; height: 20px; opacity: 0; transition: opacity 0.3s; }
-    #waveform.active { opacity: 1; }
-    .wave-bar { width: 3px; border-radius: 2px; background: var(--green); animation: waveAnim 0.8s ease-in-out infinite; box-shadow: 0 0 4px var(--green-glow); }
-    .wave-bar:nth-child(1){animation-delay:0.0s}.wave-bar:nth-child(2){animation-delay:0.1s}.wave-bar:nth-child(3){animation-delay:0.2s}.wave-bar:nth-child(4){animation-delay:0.3s}.wave-bar:nth-child(5){animation-delay:0.4s}.wave-bar:nth-child(6){animation-delay:0.15s}.wave-bar:nth-child(7){animation-delay:0.25s}
-    @keyframes waveAnim { 0%, 100% { height: 4px; } 50% { height: 18px; } }
-
-    #terminal-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
-    @media (min-width: 768px) { #terminal-body { padding: 24px 28px; } }
-    #terminal-body::-webkit-scrollbar { width: 4px; }
-    #terminal-body::-webkit-scrollbar-track { background: transparent; }
-    #terminal-body::-webkit-scrollbar-thumb { background: var(--green-dark); border-radius: 2px; }
-    .prompt-line { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 3px; }
-    .prompt-symbol { color: var(--green); font-size: 0.8rem; flex-shrink: 0; line-height: 1.7; text-shadow: 0 0 8px var(--green-glow); }
-    #terminal-text { font-size: 0.78rem; line-height: 1.8; color: var(--text); white-space: pre-wrap; word-break: break-word; text-shadow: 0 0 3px rgba(0,255,159,0.2); }
-    @media (min-width: 480px) { #terminal-text { font-size: 0.85rem; } }
-    @media (min-width: 768px) { #terminal-text { font-size: 0.9rem; } }
-    .highlight { color: var(--green); font-weight: bold; text-shadow: 0 0 8px var(--green-glow); }
-    .amber { color: var(--amber); text-shadow: 0 0 6px rgba(255,179,0,0.4); }
-    .dim { color: #4a7a5a; }
-    #cursor-blink { display: inline-block; width: 9px; height: 1em; background: var(--green); box-shadow: 0 0 8px var(--green); animation: blink 1s steps(1) infinite; vertical-align: text-bottom; margin-left: 2px; }
-    @keyframes blink { 50% { opacity: 0; } }
-    #bottom-bar { background: rgba(0,10,5,0.9); border-top: 1px solid var(--border); padding: 5px 12px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 8px; flex-wrap: wrap; }
-    @media (min-width: 768px) { #bottom-bar { padding: 6px 24px; flex-wrap: nowrap; } }
-    .bottom-info { font-size: 0.55rem; color: #3a6a4a; letter-spacing: 1px; }
-    #progress-wrap { display: flex; align-items: center; gap: 8px; }
-    #progress-label { font-size: 0.55rem; color: #4a8a5a; white-space: nowrap; }
-    #progress-track { width: 100px; height: 3px; background: rgba(0,255,159,0.1); border-radius: 2px; overflow: hidden; }
-    @media (min-width: 768px) { #progress-track { width: 160px; } }
-    #progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green-dim), var(--green)); box-shadow: 0 0 6px var(--green-glow); transition: width 0.1s linear; border-radius: 2px; }
-    .glitch { position: relative; animation: glitchOccasional 8s infinite; }
-    @keyframes glitchOccasional { 0%, 92%, 100% { text-shadow: 0 0 10px var(--green); } 93% { text-shadow: -2px 0 var(--red), 2px 0 #0ff; clip-path: inset(10% 0 80% 0); } 94% { text-shadow: 2px 0 var(--red), -2px 0 #0ff; clip-path: inset(60% 0 20% 0); } 95% { text-shadow: 0 0 10px var(--green); clip-path: none; } }
-    .tag { display: inline-block; color: var(--amber); font-size: 0.75rem; text-shadow: 0 0 8px rgba(255,179,0,0.5); }
-    .fade-in { animation: fadeUp 0.8s ease forwards; opacity: 0; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    .section-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 2px 0; -webkit-tap-highlight-color: transparent; }
-    .section-toggle-icon { font-size: 0.7rem; color: var(--green); transition: transform 0.3s; }
-    .section-toggle-icon.open { transform: rotate(180deg); }
-    .collapsible-content { overflow: hidden; transition: max-height 0.4s ease; }
-    .collapsible-content.collapsed { max-height: 0; }
-    .collapsible-content.expanded { max-height: 600px; }
-    @media (min-width: 768px) { .section-toggle-icon { display: none; } .collapsible-content { max-height: none !important; overflow: visible !important; } }
-
-    /* ── AUTOPLAY OVERLAY ── */
-    #autoplay-overlay {
-      position: fixed; top: 0; right: 0; bottom: 0; left: 0;
-      z-index: 10000;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: rgba(2,10,6,0.97);
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-      -webkit-user-select: none; user-select: none;
-    }
-    #autoplay-card {
-      border: 1px solid #00ff9f; border-radius: 12px;
-      padding: 40px 36px; text-align: center;
-      max-width: 340px; width: 88%;
-      background: rgba(0,20,12,0.98);
-      box-shadow: 0 0 80px rgba(0,255,159,0.2);
-      position: relative;
-    }
-    #ov-ring {
-      width: 72px; height: 72px; border-radius: 50%;
-      border: 2px solid #00ff9f;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 20px;
-      box-shadow: 0 0 30px rgba(0,255,159,0.4);
-      animation: ovRing 1.8s ease-in-out infinite;
-      position: relative;
-    }
-    @keyframes ovRing { 0%,100%{transform:scale(1);box-shadow:0 0 20px rgba(0,255,159,0.3);} 50%{transform:scale(1.1);box-shadow:0 0 55px rgba(0,255,159,0.7);} }
-    #ov-play-icon { width:0; height:0; border-style:solid; border-width:14px 0 14px 24px; border-color:transparent transparent transparent #00ff9f; margin-left:6px; }
-    #ov-title { font-family:'Orbitron',sans-serif; font-size:0.88rem; font-weight:700; color:#00ff9f; letter-spacing:3px; margin-bottom:10px; text-shadow:0 0 12px rgba(0,255,159,0.6); }
-    #ov-sub { font-size:0.62rem; color:#00cc7a; letter-spacing:1.5px; line-height:2; }
-    .ov-dots { margin-top:18px; display:flex; align-items:center; justify-content:center; gap:6px; }
-    .ov-dot { width:6px; height:6px; border-radius:50%; background:#004d2a; animation: ovDot 1.2s ease-in-out infinite; }
-    .ov-dot:nth-child(1){animation-delay:0s} .ov-dot:nth-child(2){animation-delay:0.2s} .ov-dot:nth-child(3){animation-delay:0.4s}
-    @keyframes ovDot { 0%,100%{background:#004d2a;transform:scale(1);} 50%{background:#00ff9f;transform:scale(1.5);} }
-
-    /* Countdown ring */
-    #ov-countdown-wrap {
-      position: absolute; top: -14px; right: -14px;
-      width: 48px; height: 48px;
-    }
-    #ov-countdown-svg { width: 48px; height: 48px; transform: rotate(-90deg); }
-    #ov-countdown-circle {
-      fill: none;
-      stroke: var(--amber);
-      stroke-width: 3;
-      stroke-dasharray: 125.6;
-      stroke-dashoffset: 0;
-      stroke-linecap: round;
-      transition: stroke-dashoffset 1s linear;
-    }
-    #ov-countdown-num {
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%,-50%);
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.75rem; font-weight: 700;
-      color: var(--amber);
-      text-shadow: 0 0 8px rgba(255,179,0,0.6);
-      line-height: 1;
-    }
-    #ov-skip-note {
-      margin-top: 16px;
-      font-size: 0.55rem; color: #3a6a4a; letter-spacing: 1.5px;
-    }
-    #ov-auto-label {
-      font-size: 0.58rem; color: var(--amber); letter-spacing: 1px;
-      margin-top: 6px;
-      text-shadow: 0 0 6px rgba(255,179,0,0.4);
-    }
-  </style>
 </head>
 <body>
+<div class="aurora"><i></i><i></i><i></i></div>
 
-<!-- AUTOPLAY OVERLAY -->
 <div id="autoplay-overlay">
   <div id="autoplay-card">
-    <!-- Countdown badge -->
     <div id="ov-countdown-wrap">
-      <svg id="ov-countdown-svg" viewBox="0 0 48 48">
-        <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,179,0,0.15)" stroke-width="3"/>
-        <circle id="ov-countdown-circle" cx="24" cy="24" r="20"/>
-      </svg>
+      <svg id="ov-countdown-svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,179,0,0.15)" stroke-width="3"/><circle id="ov-countdown-circle" cx="24" cy="24" r="20"/></svg>
       <div id="ov-countdown-num">15</div>
     </div>
-
-    <div id="ov-ring">
-      <div id="ov-play-icon"></div>
-    </div>
+    <div id="ov-ring"><div id="ov-play-icon"></div></div>
     <div id="ov-title">TAP ANYWHERE</div>
     <div id="ov-sub">TO HEAR SUMITH'S<br>AUDIO INTRODUCTION</div>
-    <div class="ov-dots">
-      <div class="ov-dot"></div>
-      <div class="ov-dot"></div>
-      <div class="ov-dot"></div>
-    </div>
+    <div class="ov-dots"><div class="ov-dot"></div><div class="ov-dot"></div><div class="ov-dot"></div></div>
     <div id="ov-auto-label">AUTO-PLAYING IN <span id="ov-sec">15</span>s</div>
     <div id="ov-skip-note">— OR TAP/CLICK ANYWHERE TO START NOW —</div>
   </div>
 </div>
 
-<div id="cursor-dot"></div>
-<div id="cursor-ring"></div>
+<div id="cursor-dot"></div><div id="cursor-ring"></div>
 <canvas id="matrix-canvas"></canvas>
 
 <div id="app">
   <div id="left-panel">
-    <div class="mobile-header fade-in" style="animation-delay:0.2s">
+    <div class="mobile-header fade-in" style="animation-delay:.2s">
       <div class="avatar-wrap">
         <div class="avatar-ring">
           <svg viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="55" cy="55" r="50" stroke="#00ff9f" stroke-width="1" stroke-dasharray="6 4" opacity="0.5"/>
             <circle cx="55" cy="55" r="44" stroke="#00cc7a" stroke-width="0.5" stroke-dasharray="2 8" opacity="0.3"/>
-            <circle cx="55" cy="5" r="3" fill="#00ff9f" opacity="0.8"/>
-            <circle cx="55" cy="105" r="2" fill="#00cc7a" opacity="0.5"/>
-            <circle cx="5" cy="55" r="2" fill="#00cc7a" opacity="0.5"/>
-            <circle cx="105" cy="55" r="3" fill="#00ff9f" opacity="0.8"/>
+            <circle cx="55" cy="5" r="3" fill="#00ff9f" opacity="0.8"/><circle cx="55" cy="105" r="2" fill="#00cc7a" opacity="0.5"/>
+            <circle cx="5" cy="55" r="2" fill="#00cc7a" opacity="0.5"/><circle cx="105" cy="55" r="3" fill="#00ff9f" opacity="0.8"/>
           </svg>
           <div class="avatar-fallback">SPA</div>
         </div>
         <div class="avatar-name glitch" id="desktop-name" style="display:none">SUMITH PA</div>
-        <div class="avatar-title">SENIOR AUTOMATION ARCHITECT<br>AI-DRIVEN TEST AUTOMATION LEADER</div>
+        <div class="avatar-title">LEAD AUTOMATION ARCHITECT · QA MANAGER<br>AI-DRIVEN TEST AUTOMATION LEADER</div>
       </div>
       <div class="mobile-text-block">
         <div class="mobile-name glitch">SUMITH PA</div>
-        <div class="mobile-role">SENIOR AUTOMATION ARCHITECT<br>AI-DRIVEN TEST AUTOMATION LEADER</div>
-        <div class="status-badge" style="margin-top:4px">
-          <div class="status-dot"></div>
-          <span class="status-text">// AVAILABLE · BANGALORE</span>
-        </div>
+        <div class="mobile-role">LEAD AUTOMATION ARCHITECT · QA MANAGER<br>AI-DRIVEN TEST AUTOMATION LEADER</div>
+        <div class="status-badge" style="margin-top:4px"><div class="status-dot"></div><span class="status-text">// AVAILABLE · BANGALORE</span></div>
       </div>
     </div>
-    <div class="status-badge fade-in" id="desktop-status" style="animation-delay:0.4s; display:none">
-      <div class="status-dot"></div>
-      <span class="status-text">// AVAILABLE · BANGALORE, INDIA</span>
-    </div>
+    <div class="status-badge fade-in" id="desktop-status" style="animation-delay:.4s;display:none"><div class="status-dot"></div><span class="status-text">// AVAILABLE · BANGALORE, INDIA</span></div>
     <div class="divider"></div>
-    <div class="stats-grid fade-in" style="animation-delay:0.6s">
+    <div class="stats-grid fade-in" style="animation-delay:.6s">
       <div class="stat-box"><div class="stat-num">13+</div><div class="stat-label">YEARS XP</div></div>
-      <div class="stat-box"><div class="stat-num">150+</div><div class="stat-label">TEAMS SERVED</div></div>
-      <div class="stat-box"><div class="stat-num">40%</div><div class="stat-label">FASTER TESTS</div></div>
+      <div class="stat-box"><div class="stat-num">100+</div><div class="stat-label">TEAMS SERVED</div></div>
+      <div class="stat-box"><div class="stat-num">70%</div><div class="stat-label">FASTER REGRESSION</div></div>
       <div class="stat-box"><div class="stat-num">40%</div><div class="stat-label">AI EFFORT CUT</div></div>
     </div>
     <div class="divider"></div>
-    <div class="skills-section fade-in" style="animation-delay:0.8s">
-      <div class="section-toggle" onclick="toggleSection('skills')">
-        <div style="font-size:0.6rem; color:#3a6a4a; letter-spacing:2px;">// CORE SKILLS</div>
-        <span class="section-toggle-icon open" id="skills-icon">▼</span>
-      </div>
-      <div class="collapsible-content expanded" id="skills-content">
-        <div style="height:8px"></div>
-        <div id="skill-list"></div>
+    <div class="skills-section fade-in" style="animation-delay:.8s">
+      <div class="section-toggle" onclick="toggleSection('skills')"><div class="sec-title">// CORE SKILLS</div><span class="section-toggle-icon open" id="skills-icon">▼</span></div>
+      <div class="collapsible-content expanded" id="skills-content"><div style="height:8px"></div><div id="skill-list"></div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="fade-in" style="animation-delay:.95s">
+      <div class="section-toggle" onclick="toggleSection('focus')"><div class="sec-title">// CURRENT FOCUS</div><span class="section-toggle-icon open" id="focus-icon">▼</span></div>
+      <div class="collapsible-content expanded" id="focus-content"><div style="height:8px"></div>
+        <div class="chips"><span class="chip">Multi-Agent AI QA</span><span class="chip">Playwright MCP</span><span class="chip">Test Agents</span><span class="chip">RAG</span><span class="chip">Knowledge Base (.md)</span><span class="chip">Jira API</span><span class="chip">Defect Analysis Agent</span><span class="chip">Core Banking &amp; Loan</span><span class="chip">Financial Crime / KYC</span><span class="chip">ISO 20022</span><span class="chip">Human-in-the-Loop</span></div>
       </div>
     </div>
     <div class="divider"></div>
-    <div class="fade-in" style="animation-delay:1s">
-      <div class="section-toggle" onclick="toggleSection('contact')">
-        <div style="font-size:0.6rem; color:#3a6a4a; letter-spacing:2px;">// CONTACT</div>
-        <span class="section-toggle-icon open" id="contact-icon">▼</span>
+    <div class="fade-in" style="animation-delay:1.05s">
+      <div class="section-toggle" onclick="toggleSection('edu')"><div class="sec-title">// EDUCATION &amp; CERTS</div><span class="section-toggle-icon open" id="edu-icon">▼</span></div>
+      <div class="collapsible-content expanded" id="edu-content"><div style="height:8px"></div>
+        <div class="edu-item"><b>MCA</b> · Bharathiar University<br>(Distance Education) · 2021</div>
+        <div class="edu-item"><b>BCA</b> · Bharathiar University · 2013</div>
+        <div class="edu-item"><b>AWS Certified Developer – Associate</b> [Planned 2026]<br><b>Azure DevOps Engineer Expert</b> [Planned 2026]</div>
       </div>
-      <div class="collapsible-content expanded" id="contact-content">
-        <div style="height:8px"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="fade-in" style="animation-delay:1.15s">
+      <div class="section-toggle" onclick="toggleSection('contact')"><div class="sec-title">// CONTACT</div><span class="section-toggle-icon open" id="contact-icon">▼</span></div>
+      <div class="collapsible-content expanded" id="contact-content"><div style="height:8px"></div>
         <div class="contact-item"><span>▸</span><a href="tel:+919995667550">+91 9995667550</a></div>
         <div class="contact-item"><span>▸</span><a href="tel:+918754175333">+91 8754175333</a></div>
-        <div class="contact-item"><span>▸</span><a href="mailto:spa23111992@gmail.com">spa23111992@gmail.com</a></div>
+        <div class="contact-item"><span>▸</span><a href="mailto:sumith.spa.231192@gmail.com">sumith.spa.231192@gmail.com</a></div>
+        <div class="contact-item"><span>▸</span><a href="https://www.linkedin.com/in/sumith-ajith-8b9959134" target="_blank" rel="noopener">linkedin.com/in/sumith-ajith-8b9959134</a></div>
       </div>
     </div>
   </div>
@@ -324,126 +231,83 @@
   <div id="right-panel">
     <div id="top-bar">
       <div class="top-bar-left">
-        <div class="terminal-dots">
-          <div class="dot dot-r"></div>
-          <div class="dot dot-y"></div>
-          <div class="dot dot-g"></div>
-        </div>
+        <div class="terminal-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
         <span class="terminal-title">SUMITH_PA.exe — PROFILE v2.0</span>
       </div>
       <div class="top-bar-right">
-        <div id="waveform">
-          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-          <div class="wave-bar"></div>
-        </div>
+        <div id="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
         <button id="voice-btn">▶ PLAY</button>
       </div>
     </div>
-
     <div id="terminal-body">
-      <div class="prompt-line">
-        <span class="prompt-symbol">❯</span>
-        <div>
-          <span class="dim">sumith@architect:~$</span>
-          <span class="highlight"> ./introduce_myself.sh</span>
-        </div>
-      </div>
-      <div style="margin-bottom:14px; margin-left:18px;">
-        <span class="dim" style="font-size:0.7rem;">// Loading profile... </span>
-        <span class="amber" style="font-size:0.7rem;">✓ AUTHENTICATED</span>
-      </div>
+      <div class="prompt-line"><span class="prompt-symbol">❯</span><div><span class="dim">sumith@architect:~$</span><span class="highlight"> ./introduce_myself.sh</span></div></div>
+      <div style="margin-bottom:14px;margin-left:18px"><span class="dim" style="font-size:.7rem">// Loading profile... </span><span class="amber" style="font-size:.7rem">✓ AUTHENTICATED</span></div>
       <div id="terminal-text"><span id="cursor-blink"></span></div>
     </div>
-
     <div id="bottom-bar">
       <span class="bottom-info">UTF-8 · SHELL</span>
-      <div id="progress-wrap">
-        <span id="progress-label">LOADING...</span>
-        <div id="progress-track"><div id="progress-fill"></div></div>
-      </div>
+      <div id="progress-wrap"><span id="progress-label">LOADING...</span><div id="progress-track"><div id="progress-fill"></div></div></div>
       <span class="bottom-info" id="char-count">0 CHARS</span>
     </div>
   </div>
 </div>
 
 <script>
-// ── LAYOUT ──────────────────────────────────────────────────────────────────
-function applyLayout() {
-  const isDesktop = window.innerWidth >= 768;
-  document.getElementById('desktop-name').style.display = isDesktop ? 'block' : 'none';
-  document.getElementById('desktop-status').style.display = isDesktop ? 'flex' : 'none';
-}
-applyLayout();
-window.addEventListener('resize', applyLayout);
+// LAYOUT
+function applyLayout(){const d=innerWidth>=768;document.getElementById('desktop-name').style.display=d?'block':'none';document.getElementById('desktop-status').style.display=d?'flex':'none'}
+applyLayout();addEventListener('resize',applyLayout);
 
-// ── COLLAPSIBLE ─────────────────────────────────────────────────────────────
-function toggleSection(id) {
-  if (window.innerWidth >= 768) return;
-  const content = document.getElementById(id + '-content');
-  const icon = document.getElementById(id + '-icon');
-  const isExpanded = content.classList.contains('expanded');
-  content.classList.toggle('expanded', !isExpanded);
-  content.classList.toggle('collapsed', isExpanded);
-  icon.classList.toggle('open', !isExpanded);
+// COLLAPSIBLE
+function toggleSection(id){
+  if(innerWidth>=768)return;
+  const c=document.getElementById(id+'-content'),i=document.getElementById(id+'-icon'),x=c.classList.contains('expanded');
+  c.classList.toggle('expanded',!x);c.classList.toggle('collapsed',x);i.classList.toggle('open',!x);
 }
 
-// ── CUSTOM CURSOR ───────────────────────────────────────────────────────────
-const dot = document.getElementById('cursor-dot');
-const ring = document.getElementById('cursor-ring');
-document.addEventListener('mousemove', e => {
-  dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
-  ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
-});
-document.querySelectorAll('button, .stat-box').forEach(el => {
-  el.addEventListener('mouseenter', () => { ring.style.width='44px'; ring.style.height='44px'; ring.style.borderColor='var(--green)'; ring.style.boxShadow='0 0 12px var(--green-glow)'; });
-  el.addEventListener('mouseleave', () => { ring.style.width='28px'; ring.style.height='28px'; ring.style.borderColor='var(--green-dim)'; ring.style.boxShadow='none'; });
+// CURSOR (dot is instant, ring eases behind it)
+const dot=document.getElementById('cursor-dot'),ring=document.getElementById('cursor-ring');
+let mx=-100,my=-100,rx=-100,ry=-100;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px'});
+(function followRing(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(followRing)})();
+document.querySelectorAll('button,.stat-box,.chip,.section-toggle').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='44px';ring.style.height='44px';ring.style.borderColor='var(--green)';ring.style.boxShadow='0 0 12px var(--green-glow)'});
+  el.addEventListener('mouseleave',()=>{ring.style.width='28px';ring.style.height='28px';ring.style.borderColor='var(--green-dim)';ring.style.boxShadow='none'});
 });
 
-// ── MATRIX ──────────────────────────────────────────────────────────────────
-const canvas = document.getElementById('matrix-canvas');
-const ctx = canvas.getContext('2d');
-function resizeCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; }
-window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
-const matrixChars = '01アイウエオカキクケコSUMITHPAQAARCHITECT';
-const fontSize = 14;
-let drops = Array(Math.floor(canvas.width / fontSize)).fill(0);
-function drawMatrix() {
-  ctx.fillStyle = 'rgba(2,10,6,0.05)';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const cols = Math.floor(canvas.width / fontSize);
-  while (drops.length < cols) drops.push(0);
-  for (let i = 0; i < cols; i++) {
-    const char = matrixChars[Math.floor(Math.random() * matrixChars.length)];
-    const b = Math.random();
-    ctx.fillStyle = b > 0.95 ? '#ffffff' : b > 0.8 ? '#00ff9f' : '#00662a';
-    ctx.font = fontSize + 'px Share Tech Mono';
-    ctx.fillText(char, i * fontSize, drops[i] * fontSize);
-    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-    drops[i]++;
+// LIVE BACKGROUND (soft floating light particles that drift and react to the mouse)
+const canvas=document.getElementById('matrix-canvas'),ctx=canvas.getContext('2d');
+const dpr=Math.min(devicePixelRatio||1,2);let CW,CH;
+function resizeCanvas(){CW=innerWidth;CH=innerHeight;canvas.width=CW*dpr;canvas.height=CH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resizeCanvas);resizeCanvas();
+const pal=['124,92,255','24,197,184','255,111,168','255,200,87','94,234,212'];
+const parts=Array.from({length:46},()=>({x:Math.random()*CW,y:Math.random()*CH,r:Math.random()*2.4+.8,vx:(Math.random()-.5)*.25,vy:-(Math.random()*.35+.08),c:pal[Math.floor(Math.random()*pal.length)],a:Math.random()*.5+.25,p:Math.random()*6.28}));
+let lastM=0;
+function drawBg(t){
+  requestAnimationFrame(drawBg);
+  if(t-lastM<22)return;lastM=t;
+  ctx.clearRect(0,0,CW,CH);
+  for(const q of parts){
+    q.x+=q.vx+(mx>0?(mx-CW/2)*.00004:0);q.y+=q.vy;
+    if(q.y<-10){q.y=CH+10;q.x=Math.random()*CW}if(q.x<-10)q.x=CW+10;if(q.x>CW+10)q.x=-10;
+    const tw=.6+.4*Math.sin(t/900+q.p),R=q.r*5;
+    const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,R);
+    g.addColorStop(0,`rgba(${q.c},${q.a*tw})`);g.addColorStop(1,`rgba(${q.c},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,R,0,6.283);ctx.fill();
   }
-  requestAnimationFrame(drawMatrix);
 }
-drawMatrix();
+requestAnimationFrame(drawBg);
 
-// ── SKILL BARS ──────────────────────────────────────────────────────────────
-const skills = [
-  { name: 'PLAYWRIGHT / SELENIUM', pct: 98 },
-  { name: 'JAVA / PYTHON / TS',    pct: 95 },
-  { name: 'AI AGENTIC AUTOMATION', pct: 92 },
-  { name: 'CI/CD & AWS LAMBDA',    pct: 88 },
-  { name: 'FRAMEWORK ARCHITECTURE',pct: 97 },
-  { name: 'REST ASSURED / KARATE', pct: 90 },
+// SKILL BARS
+const skills=[
+  {name:'PLAYWRIGHT / SELENIUM',pct:98},{name:'JAVA / PYTHON / TS',pct:95},{name:'AI AGENTIC AUTOMATION',pct:92},
+  {name:'CI/CD & AWS LAMBDA',pct:88},{name:'FRAMEWORK ARCHITECTURE',pct:97},{name:'REST ASSURED / KARATE',pct:90}
 ];
-const skillList = document.getElementById('skill-list');
-skills.forEach(s => {
-  skillList.innerHTML += `<div style="margin-bottom:10px"><div class="skill-label-row"><span class="skill-name">${s.name}</span><span class="skill-pct">${s.pct}%</span></div><div class="skill-track"><div class="skill-fill" data-pct="${s.pct}"></div></div></div>`;
-});
-setTimeout(() => { document.querySelectorAll('.skill-fill').forEach(el => { el.style.width = el.dataset.pct + '%'; }); }, 800);
+const skillList=document.getElementById('skill-list');
+skills.forEach(s=>{skillList.innerHTML+=`<div style="margin-bottom:10px"><div class="skill-label-row"><span class="skill-name">${s.name}</span><span class="skill-pct">${s.pct}%</span></div><div class="skill-track"><div class="skill-fill" data-pct="${s.pct}"></div></div></div>`});
+setTimeout(()=>{document.querySelectorAll('.skill-fill').forEach((el,i)=>{setTimeout(()=>{el.style.width=el.dataset.pct+'%'},i*140)})},800);
 
-// ── TYPEWRITER ──────────────────────────────────────────────────────────────
-const profileText = `<span class="tag">/** HELLO WORLD **/</span>
+// TYPEWRITER
+const profileText=`<span class="tag">/** HELLO WORLD **/</span>
 
 Hello there! My name is <span class="highlight">Sumith</span>...
 
@@ -451,252 +315,166 @@ I built this interactive profile to demonstrate that I bring something beyond te
 
 <span class="tag">/** WHO I AM **/</span>
 
-I work as a <span class="highlight">Senior Automation Architect</span> and <span class="highlight">Lead SDET</span> with <span class="highlight">13+ years</span> of experience building enterprise-grade test automation frameworks that actually <span class="amber">scale</span>.
+I work as an <span class="highlight">AI Lead Architect in QA &amp; Development</span> and <span class="highlight">QA Manager</span>, leading <span class="highlight">3 teams</span> across our <span class="highlight">AI agentic development and QA portfolio</span>, with <span class="highlight">13+ years</span> of experience building enterprise-grade test automation frameworks that actually <span class="amber">scale</span> — across <span class="highlight">Banking, Telecom, Healthcare and Insurance</span>.
 
-I started my career as a <span class="highlight">Java developer</span>, then transitioned into automation architecture — bringing a developer's mindset to quality engineering. That foundation is why the frameworks I build are robust, extensible, and production-grade.
+I started my career as a <span class="highlight">Java developer</span>, then transitioned into automation architecture — bringing a developer's mindset to quality engineering. That foundation is why the frameworks I build are robust, extensible, and production-grade. I'm equally hands-on in <span class="highlight">Java and Python</span>, with <span class="highlight">Playwright, Selenium, REST Assured, Cucumber, Pytest</span> and CI/CD.
 
 <span class="tag">/** WHERE I'VE WORKED **/</span>
 
 I've contributed to world-class organisations:
-  <span class="amber">▸</span> <span class="highlight">Telstra</span>            — Built frameworks adopted by 150+ teams. Reduced regression time by 40%.
-  <span class="amber">▸</span> <span class="highlight">CBA</span>                — Built the QA practice from scratch. Led ISO 20022 banking migration.
+  <span class="amber">▸</span> <span class="highlight">Azentio</span>            — Multi-agent AI QA platform for Core Banking & Loan products. (Now)
+  <span class="amber">▸</span> <span class="highlight">Ascendion</span>          — Agentic AI pipeline: Jira + Confluence (RAG) → BDD test cases. Led 23 QAs.
+  <span class="amber">▸</span> <span class="highlight">Telstra</span>            — Built frameworks adopted by 100+ teams. Cut regression time by 70%.
+  <span class="amber">▸</span> <span class="highlight">CBA</span>                — Built the QA practice from scratch. Cucumber-Java for the entire financial crime portfolio, ISO 20022 & KYC.
   <span class="amber">▸</span> <span class="highlight">Standard Chartered</span> — Automated KYC, onboarding & core banking workflows.
   <span class="amber">▸</span> <span class="highlight">Wells Fargo</span>        — Automated Pega & treasury systems with Cucumber-TestNG.
   <span class="amber">▸</span> <span class="highlight">HCL / BNP Paribas</span> — Designed REST & UI frameworks for core banking.
   <span class="amber">▸</span> <span class="highlight">Cognizant</span>          — Built CRAFT framework for Insurance & Healthcare clients.
 
+<span class="tag">/** EXPERIENCE HIGHLIGHTS **/</span>
+
+<span class="highlight">AZENTIO</span> · Bangalore · <span class="dim">Sep 2026 – Present</span>
+<span class="amber">AI-Driven QA Automation — Core Banking &amp; Loan Products</span>
+  <span class="amber">▸</span> Architected a <span class="highlight">multi-agent AI QA platform</span> — specialised agents for <span class="highlight">test case generation, SQL query generation, test data generation</span> (via API calls and DB insertion) and <span class="highlight">test execution</span> — connecting previously separate QA processes into one automated flow.
+  <span class="amber">▸</span> Built a <span class="highlight">self-learning Product Knowledge Base (ProductKB.md)</span> holding functional flows, KB documents, dev codebase knowledge, API endpoint-to-process mappings and DB table mappings — updated from every user interaction — plus an <span class="highlight">access service</span> so QA, Dev and BA users can reach the VM-hosted agents externally (migration to service-based hosting planned).
+  <span class="amber">▸</span> Developed a <span class="highlight">Jira-integrated Defect Analysis Agent</span> — an hourly poller picks up defects moved to "Ready to Test", analyses automation run logs against the knowledge base to map associated test cases from the GitHub repo (currently <span class="amber">80–90%</span> identified), adds missing test cases to the backlog and triggers retests to drive defect closure, with <span class="highlight">human-in-the-loop</span> review checkpoints for accuracy.
+
+<span class="highlight">TELSTRA</span> · Bangalore · <span class="dim">Aug 2023 – Nov 2025</span>
+<span class="amber">AI-Driven Test Authoring — Playwright MCP &amp; Test Agents</span>
+  <span class="amber">▸</span> Pioneered AI-assisted automation on a <span class="highlight">Java Playwright framework</span> using the <span class="highlight">Playwright MCP server</span> and Test Agents — a <span class="highlight">Planner</span> agent explores the application and turns a request, seed test and optional PRD into a Markdown test plan.
+  <span class="amber">▸</span> A <span class="highlight">Generator</span> agent converts plan steps into executable automation scripts, verifying locators and assertions live in the browser — test cases generated and run directly from documented steps.
+  <span class="amber">▸</span> A <span class="highlight">Healer</span> agent replays failures, patches locators, waits or data and re-runs until green — flagging a defect where functionality is genuinely broken.
+  <span class="amber">▸</span> Auditable repo structure (agent definitions, specs, generated tests, seed test) with human plan review before generation, ready for CI/CD regression.
+
+<span class="highlight">CBA</span> · Bangalore · <span class="dim">Jun 2021 – Aug 2023</span>
+<span class="amber">Automation Lead Architect — Financial Crime &amp; Payments</span>
+  <span class="amber">▸</span> Developed a <span class="highlight">Cucumber-Java automation framework</span> for CBA's <span class="highlight">entire financial crime portfolio</span>, building the QA practice from the ground up.
+  <span class="amber">▸</span> Led <span class="highlight">rules-based testing</span> on the ISO project — validating <span class="highlight">ISO codes</span> and the <span class="highlight">alert process in FMC</span> alongside SWIFT / ISO 20022 payment migration checks.
+  <span class="amber">▸</span> Delivered <span class="highlight">Web, API and Mobile</span> (Android + iOS) automation environments for <span class="highlight">end-to-end KYC check flows</span>.
+
 <span class="tag">/** WHAT MAKES ME DIFFERENT **/</span>
 
 I've redefined how QA teams operate by building <span class="highlight">AI-driven QA Stargates</span> — end-to-end agentic pipelines that eliminate the manual process of writing test cases entirely. The system reads your user stories, understands your system architecture, and autonomously generates structured, review-ready test cases — cutting design effort by <span class="amber">40%</span>.
 
-I don't just write tests. I build <span class="highlight">strategies, pipelines, metrics dashboards, and the teams</span> that sustain quality at enterprise scale.
+I don't just write tests. I build <span class="highlight">strategies, pipelines, metrics dashboards, and the teams</span> that sustain quality at enterprise scale — from release sign-off to automation ROI for C-level leadership.
 
 <span class="tag">/** LET'S CONNECT **/</span>
 
 If you see a great opportunity that fits my profile, please reach out:
   <span class="amber">▸</span> Phone: <span class="highlight">+91 9995667550</span>  or  <span class="highlight">+91 8754175333</span>
-  <span class="amber">▸</span> Email: <span class="highlight">spa23111992@gmail.com</span>
+  <span class="amber">▸</span> Email: <span class="highlight">sumith.spa.231192@gmail.com</span>
+  <span class="amber">▸</span> LinkedIn: <span class="highlight">linkedin.com/in/sumith-ajith-8b9959134</span>
 
 Thank you for taking the time. Have a great day! <span class="amber">:)</span>`;
 
-const terminalEl = document.getElementById('terminal-text');
-const progressFill = document.getElementById('progress-fill');
-const progressLabel = document.getElementById('progress-label');
-const charCountEl = document.getElementById('char-count');
-const plainText = profileText.replace(/<[^>]+>/g, '');
-let charIndex = 0, renderedHTML = '', sourceIndex = 0;
-const speed = 22;
-
-function typeNext() {
-  if (sourceIndex >= profileText.length) {
-    updateCursor(false);
-    progressLabel.textContent = 'COMPLETE';
-    progressFill.style.width = '100%';
-    charCountEl.textContent = plainText.length + ' CHARS';
-    return;
+const terminalEl=document.getElementById('terminal-text'),bodyEl=document.getElementById('terminal-body');
+const progressFill=document.getElementById('progress-fill'),progressLabel=document.getElementById('progress-label'),charCountEl=document.getElementById('char-count');
+const plainText=profileText.replace(/<[^>]+>/g,'');
+const CURSOR='<span id="cursor-blink"></span>';
+const speed=22;let startT=null,renderedHTML='',sourceIndex=0,charIndex=0,typingDone=false;
+// time-based typing: one DOM write per frame, so it stays smooth as the text grows
+function typeFrame(now){
+  if(startT===null)startT=now;
+  const target=Math.floor((now-startT)/speed);
+  let changed=false;
+  while(charIndex<target&&sourceIndex<profileText.length){
+    if(profileText[sourceIndex]==='<'){const end=profileText.indexOf('>',sourceIndex);if(end!==-1){renderedHTML+=profileText.slice(sourceIndex,end+1);sourceIndex=end+1;continue}}
+    renderedHTML+=profileText[sourceIndex++];charIndex++;changed=true;
   }
-  if (profileText[sourceIndex] === '<') {
-    const end = profileText.indexOf('>', sourceIndex);
-    if (end !== -1) {
-      renderedHTML += profileText.slice(sourceIndex, end + 1);
-      sourceIndex = end + 1;
-      updateCursor(true);
-      setTimeout(typeNext, speed);
-      return;
-    }
+  if(changed){
+    const pct=Math.min(Math.round(charIndex/plainText.length*100),100);
+    terminalEl.innerHTML=renderedHTML+CURSOR;
+    progressFill.style.width=pct+'%';progressLabel.textContent=pct+'%';charCountEl.textContent=charIndex+' CHARS';
+    if(bodyEl.scrollHeight-bodyEl.scrollTop-bodyEl.clientHeight<140)bodyEl.scrollTop=bodyEl.scrollHeight;
   }
-  renderedHTML += profileText[sourceIndex++];
-  charIndex++;
-  const pct = Math.round((charIndex / plainText.length) * 100);
-  progressFill.style.width = Math.min(pct, 100) + '%';
-  progressLabel.textContent = pct + '%';
-  charCountEl.textContent = charIndex + ' CHARS';
-  updateCursor(true);
-  document.getElementById('terminal-body').scrollTop = document.getElementById('terminal-body').scrollHeight;
-  setTimeout(typeNext, speed);
+  if(sourceIndex>=profileText.length){
+    terminalEl.innerHTML=renderedHTML;progressLabel.textContent='COMPLETE';progressFill.style.width='100%';charCountEl.textContent=plainText.length+' CHARS';return;
+  }
+  requestAnimationFrame(typeFrame);
 }
-function updateCursor(show) {
-  terminalEl.innerHTML = renderedHTML + (show ? '<span id="cursor-blink" style="display:inline-block;width:9px;height:1em;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1s steps(1) infinite;vertical-align:text-bottom;margin-left:2px;"></span>' : '');
-}
-setTimeout(typeNext, 1200);
+setTimeout(()=>requestAnimationFrame(typeFrame),1200);
 
-// ── VOICE ────────────────────────────────────────────────────────────────────
-const voiceBtn = document.getElementById('voice-btn');
-const waveform = document.getElementById('waveform');
-let speaking = false;
-let paragraphIndex = 0;
-
-const speechParagraphs = [
-  "Hey! My name is Sumith, and I'm really excited you're here.",
-  "I built this profile to show you something a bit different — not just a CV, but who I actually am as an engineer.",
+// VOICE
+const voiceBtn=document.getElementById('voice-btn'),waveform=document.getElementById('waveform');
+let speaking=false,paragraphIndex=0;
+const speechParagraphs=[
+  "Hey there! I'm Sumith, and I'm really glad you stopped by.",
+  "I wanted to do something a little different from a regular CV, so I built this page to introduce myself properly, in my own voice.",
   "So, who am I?",
-  "I'm a Senior Automation Architect. Thirteen-plus years. I build test automation frameworks that scale to hundreds of teams — and I genuinely love every bit of it.",
-  "I started out as a Java developer, which is honestly what sets me apart. I think like a developer, not just a tester. That's why my frameworks are solid, extensible, and built to last.",
-  "I've worked with some brilliant teams. At Telstra, the framework I built was adopted by over a hundred and fifty teams and cut their regression testing time by forty percent.",
-  "At Commonwealth Bank of Australia, I built the entire QA practice from zero. At Standard Chartered, I automated core banking workflows including KYC and customer onboarding. I've led teams, shaped strategy, and delivered at scale across all of these organisations.",
-  "Here's what really excites me — I've redefined how QA teams operate by building what I call AI-driven QA Stargates. End-to-end agentic pipelines that completely eliminate the manual process of writing test cases. The system reads your user stories, understands your system architecture, and autonomously generates structured, review-ready test cases. Already live. Already cutting design effort by forty percent.",
-  "I don't just test software. I build the systems, the teams, and the strategy that make quality sustainable.",
-  "If any of this resonates, I'd love to chat. Reach me on plus ninety one, nine nine nine five, six six seven, five five zero.",
-  "Thanks for listening. Hope to connect soon — have a great day!"
+  "I'm an AI Lead Architect in the QA and development space, with over thirteen years of experience. These days I also lead three teams across our AI agentic development and QA portfolio. And honestly, I love it. Building things that scale, and helping people grow while we do it, is my favourite part of the job.",
+  "I started out as a Java developer, and I think that's what makes my work a bit different. I think like a developer, not just a tester, so the frameworks I build are solid, easy to extend, and built to last.",
+  "Let me tell you what I'm building right now, at Azentio. We work on a banking product, with a core banking platform and a loan platform. The big challenge was connecting all the different steps of QA testing and making the whole flow automated.",
+  "So I architected a multi-agent AI platform. There's an agent that generates test cases, one that generates SQL queries, one that creates test data through API calls and database insertion, and one that executes the tests. Together, they connect what used to be separate QA processes into one automated flow.",
+  "Behind these agents sits a self-learning product knowledge base, a file called ProductKB dot M D. It holds the functional flows for the whole product, the knowledge base documents, the developers' code knowledge, the API endpoint mappings for each process, and the database table mappings. Every time someone uses it, the file learns new flows and gets smarter.",
+  "Right now it's hosted on a virtual machine, and we've built an access service, so QA engineers, developers and business analysts can use the agents from outside, without touching the machine itself. We're planning to move it to a proper service-based home next.",
+  "I also built a defect analysis agent that works with Jira. When a tester logs a defect and the developer fixes it, an hourly service watches the status in Jira. As soon as it turns to ready to test, the agent picks it up automatically. It reads the logs from the automation run, uses the knowledge base, and finds the test cases linked to that defect in our GitHub repo. It already gets eighty to ninety percent of them right.",
+  "If a functional flow is missing, it writes a new test case and pushes it to the backlog for the team. Then it triggers the retests, checks the results, and helps close the defect. And a human reviews in between, because accuracy matters more than speed.",
+  "Before Azentio, at Telstra, I built a Playwright framework that was adopted by over a hundred teams, and it cut regression time by seventy percent. I also explored AI script generation using Java Playwright and the Playwright MCP server. A planner agent explores the app and writes the plan, a generator agent turns those steps into automation scripts and runs them, and a healer agent fixes tests when they break.",
+  "At Commonwealth Bank, I was the automation lead architect. I built a Cucumber Java framework for their entire financial crime portfolio. I worked on the ISO project, doing rules-based testing for the ISO codes and the alert process in F M C. And I set up web, API and mobile automation for the full KYC check flows. Before that, at Standard Chartered, I automated banking workflows like KYC and customer onboarding.",
+  "That's really my philosophy. I don't just test software. I build the systems, the teams and the strategy that make quality sustainable, with AI as a great teammate, and people always in the loop.",
+  "If any of this sounds interesting, I'd love to chat. You can call me on plus ninety one, nine nine nine five, six six seven, five five zero, or find me on LinkedIn.",
+  "Thanks so much for listening. Hope we get to connect soon. Have a wonderful day!"
 ];
-
-function getVoice() {
-  const voices = speechSynthesis.getVoices();
-  return voices.find(v => v.name === 'Google UK English Male') ||
-    voices.find(v => v.name === 'Daniel') ||
-    voices.find(v => v.name === 'Arthur') ||
-    voices.find(v => v.name === 'Aaron') ||
-    voices.find(v => v.name === 'Alex') ||
-    voices.find(v => v.name === 'Rishi') ||
-    voices.find(v => v.name.includes('Male') && v.lang.startsWith('en')) ||
-    voices.find(v => v.lang === 'en-GB') ||
-    voices.find(v => v.lang === 'en-IN') ||
-    voices.find(v => v.lang.startsWith('en')) ||
-    null;
+function getVoice(){
+  const v=speechSynthesis.getVoices();
+  return v.find(x=>x.name==='Google UK English Male')||v.find(x=>x.name==='Daniel')||v.find(x=>x.name==='Arthur')||v.find(x=>x.name==='Aaron')||v.find(x=>x.name==='Alex')||v.find(x=>x.name==='Rishi')||v.find(x=>x.name.includes('Male')&&x.lang.startsWith('en'))||v.find(x=>x.lang==='en-GB')||v.find(x=>x.lang==='en-IN')||v.find(x=>x.lang.startsWith('en'))||null;
 }
-
-function speakNext() {
-  if (!speaking || paragraphIndex >= speechParagraphs.length) {
-    stopSpeech();
-    return;
-  }
-  const utterance = new SpeechSynthesisUtterance(speechParagraphs[paragraphIndex]);
-  utterance.pitch = 1.0;
-  utterance.rate = 1.05;
-  utterance.volume = 1;
-  const voice = getVoice();
-  if (voice) utterance.voice = voice;
-  utterance.onend = () => {
-    if (!speaking) return;
-    paragraphIndex++;
-    setTimeout(speakNext, paragraphIndex === 2 ? 300 : 120);
-  };
-  utterance.onerror = (e) => {
-    if (e.error !== 'interrupted') { paragraphIndex++; speakNext(); }
-  };
-  speechSynthesis.speak(utterance);
+function speakNext(){
+  if(!speaking||paragraphIndex>=speechParagraphs.length){stopSpeech();return}
+  const u=new SpeechSynthesisUtterance(speechParagraphs[paragraphIndex]);
+  u.pitch=1.0;u.rate=1.05;u.volume=1;
+  const voice=getVoice();if(voice)u.voice=voice;
+  u.onend=()=>{if(!speaking)return;paragraphIndex++;setTimeout(speakNext,paragraphIndex===2?300:120)};
+  u.onerror=e=>{if(e.error!=='interrupted'){paragraphIndex++;speakNext()}};
+  speechSynthesis.speak(u);
 }
-
-function stopSpeech() {
-  speaking = false;
-  paragraphIndex = 0;
-  speechSynthesis.cancel();
-  voiceBtn.textContent = '▶ PLAY';
-  voiceBtn.classList.remove('active');
-  waveform.classList.remove('active');
-}
-
-function startSpeech() {
-  speechSynthesis.cancel();
-  speechSynthesis.resume();
-
-  speaking = true;
-  paragraphIndex = 0;
-  voiceBtn.textContent = '■ STOP';
-  voiceBtn.classList.add('active');
-  waveform.classList.add('active');
-
-  const unlock = new SpeechSynthesisUtterance('');
-  unlock.volume = 0;
-  unlock.onend = () => {
-    if (!speaking) return;
-    const trySpeak = () => {
-      speechSynthesis.resume();
-      speakNext();
-    };
-    if (speechSynthesis.getVoices().length > 0) {
-      trySpeak();
-    } else {
-      let voicesFired = false;
-      speechSynthesis.onvoiceschanged = () => {
-        if (voicesFired) return;
-        voicesFired = true;
-        speechSynthesis.onvoiceschanged = null;
-        trySpeak();
-      };
-      setTimeout(() => {
-        if (!voicesFired) {
-          voicesFired = true;
-          speechSynthesis.onvoiceschanged = null;
-          trySpeak();
-        }
-      }, 600);
+function stopSpeech(){speaking=false;paragraphIndex=0;speechSynthesis.cancel();voiceBtn.textContent='▶ PLAY';voiceBtn.classList.remove('active');waveform.classList.remove('active')}
+function startSpeech(){
+  speechSynthesis.cancel();speechSynthesis.resume();
+  speaking=true;paragraphIndex=0;voiceBtn.textContent='■ STOP';voiceBtn.classList.add('active');waveform.classList.add('active');
+  const unlock=new SpeechSynthesisUtterance('');unlock.volume=0;
+  unlock.onend=()=>{
+    if(!speaking)return;
+    const trySpeak=()=>{speechSynthesis.resume();speakNext()};
+    if(speechSynthesis.getVoices().length>0)trySpeak();
+    else{
+      let fired=false;
+      speechSynthesis.onvoiceschanged=()=>{if(fired)return;fired=true;speechSynthesis.onvoiceschanged=null;trySpeak()};
+      setTimeout(()=>{if(!fired){fired=true;speechSynthesis.onvoiceschanged=null;trySpeak()}},600);
     }
   };
-  unlock.onerror = () => { if (speaking) speakNext(); };
+  unlock.onerror=()=>{if(speaking)speakNext()};
   speechSynthesis.speak(unlock);
 }
+voiceBtn.addEventListener('click',()=>{speaking?stopSpeech():startSpeech()});
 
-voiceBtn.addEventListener('click', () => {
-  if (speaking) stopSpeech();
-  else startSpeech();
-});
-
-// ── AUTOPLAY OVERLAY WITH COUNTDOWN ─────────────────────────────────────────
-(function() {
-  var COUNTDOWN = 15; // seconds
-  var overlay = document.getElementById('autoplay-overlay');
-  var secLabel = document.getElementById('ov-sec');
-  var circle = document.getElementById('ov-countdown-circle');
-  var numEl = document.getElementById('ov-countdown-num');
-  var activated = false;
-  var countdownInterval = null;
-  var remaining = COUNTDOWN;
-
-  // SVG circle: circumference = 2 * π * r = 2 * π * 20 ≈ 125.66
-  var CIRC = 2 * Math.PI * 20; // 125.66
-  circle.style.strokeDasharray = CIRC;
-  circle.style.strokeDashoffset = '0';
-
-  function updateCountdown() {
-    remaining--;
-    var frac = remaining / COUNTDOWN;
-    // offset: 0 = full circle, CIRC = empty
-    circle.style.strokeDashoffset = ((1 - frac) * CIRC).toFixed(2);
-    if (secLabel) secLabel.textContent = remaining;
-    if (numEl) numEl.textContent = remaining;
-
-    if (remaining <= 0) {
-      clearInterval(countdownInterval);
-      if (!activated) activate(null);
-    }
+// AUTOPLAY OVERLAY WITH COUNTDOWN
+(function(){
+  var COUNTDOWN=15,overlay=document.getElementById('autoplay-overlay'),secLabel=document.getElementById('ov-sec'),circle=document.getElementById('ov-countdown-circle'),numEl=document.getElementById('ov-countdown-num');
+  var activated=false,iv=null,remaining=COUNTDOWN,CIRC=2*Math.PI*20;
+  circle.style.strokeDasharray=CIRC;circle.style.strokeDashoffset='0';
+  function tick(){
+    remaining--;circle.style.strokeDashoffset=((1-remaining/COUNTDOWN)*CIRC).toFixed(2);
+    if(secLabel)secLabel.textContent=remaining;if(numEl)numEl.textContent=remaining;
+    if(remaining<=0){clearInterval(iv);if(!activated)activate(null)}
   }
-
-  // Start countdown 500ms after page load
-  setTimeout(function() {
-    countdownInterval = setInterval(updateCountdown, 1000);
-  }, 500);
-
-  function hideOverlay() {
-    if (!overlay) return;
-    overlay.style.transition = 'opacity 0.35s ease';
-    overlay.style.opacity = '0';
-    setTimeout(function() { if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 380);
+  setTimeout(function(){iv=setInterval(tick,1000)},500);
+  function hideOverlay(){
+    if(!overlay)return;
+    overlay.style.transition='opacity .6s cubic-bezier(.22,1,.36,1)';overlay.style.opacity='0';
+    var card=document.getElementById('autoplay-card');if(card){card.style.transition='transform .6s cubic-bezier(.22,1,.36,1)';card.style.transform='scale(1.06)'}
+    setTimeout(function(){if(overlay&&overlay.parentNode)overlay.parentNode.removeChild(overlay)},650);
   }
-
-  function activate(e) {
-    if (activated) return;
-    activated = true;
-    if (countdownInterval) clearInterval(countdownInterval);
-    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  function activate(e){
+    if(activated)return;activated=true;if(iv)clearInterval(iv);
+    if(e&&typeof e.preventDefault==='function')e.preventDefault();
     hideOverlay();
-    if (typeof speechSynthesis !== 'undefined') {
-      try { speechSynthesis.resume(); } catch(ex){}
-      try { speechSynthesis.cancel(); } catch(ex){}
-    }
-    setTimeout(function() { if (!speaking) startSpeech(); }, 100);
+    if(typeof speechSynthesis!=='undefined'){try{speechSynthesis.resume()}catch(x){}try{speechSynthesis.cancel()}catch(x){}}
+    setTimeout(function(){if(!speaking)startSpeech()},100);
   }
-
-  if (overlay) {
-    overlay.addEventListener('touchstart', activate, { passive: false });
-    overlay.addEventListener('click', activate);
-  }
-  document.addEventListener('keydown', function(e) { activate(e); }, { once: true });
-
-  // Preload voices in background
-  if (typeof speechSynthesis !== 'undefined') {
-    try { speechSynthesis.getVoices(); } catch(ex){}
-  }
+  if(overlay){overlay.addEventListener('touchstart',activate,{passive:false});overlay.addEventListener('click',activate)}
+  document.addEventListener('keydown',function(e){activate(e)},{once:true});
+  if(typeof speechSynthesis!=='undefined'){try{speechSynthesis.getVoices()}catch(x){}}
 })();
 </script>
 </body>
